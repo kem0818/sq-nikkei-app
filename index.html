@@ -4,241 +4,259 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10243a">
+<meta name="theme-color" content="#101b32">
 <title>SQ・日経平均分析</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#edf2f7;color:#172b42;font-family:Arial,sans-serif}
-header{background:#10243a;color:white;padding:22px 16px}
-header h2{margin:0 0 6px}
-main{padding:14px;max-width:600px;margin:auto}
-.card{background:white;border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
-label{display:block;font-weight:bold;margin:12px 0 5px}
-input{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:17px}
-button{width:100%;padding:15px;border:0;border-radius:9px;background:#1769aa;color:white;font-size:17px;font-weight:bold;margin-top:15px}
-.value{font-size:27px;font-weight:bold;margin:8px 0}
-.result{font-size:21px;font-weight:bold;padding:15px;border-radius:9px;background:#e8f1fa}
-.small{font-size:12px;color:#65758a}
-.green{color:#07834a}.red{color:#d13c3c}
+body{margin:0;background:#0b1426;color:#edf3ff;font-family:Arial,"Noto Sans JP",sans-serif}
+header{padding:22px 18px;background:linear-gradient(135deg,#172d50,#101b32)}
+h1{font-size:23px;margin:0 0 6px}
+.sub{font-size:12px;color:#a9bddb}
+main{max-width:650px;margin:auto;padding:14px}
+.card{background:#17243b;border:1px solid #293b59;border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 14px;color:#8fc4ff}
+.big{font-size:30px;font-weight:bold;margin:8px 0}
+.muted{font-size:12px;color:#9eb0ca}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#101c31;padding:12px;border-radius:10px}
+.stat strong{display:block;font-size:18px;margin-top:6px}
+label{display:block;font-size:12px;color:#b9c9df;margin:12px 0 5px}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #405473;background:#0d192c;color:white;font-size:16px}
+button{border:0;border-radius:9px;padding:13px;background:#3487ed;color:white;font-size:15px;font-weight:bold;width:100%;margin-top:12px}
+button.secondary{background:#344761}
+button.danger{background:#8c3b4b}
+.status{font-size:13px;margin-top:10px;color:#a9bddb}
+hr{border:0;border-top:1px solid #30415d;margin:16px 0}
+.record{font-size:13px;line-height:1.8;border-bottom:1px solid #30415d;padding:10px 0}
+.green{color:#65d9a0}.red{color:#ff8585}
 </style>
 </head>
 <body>
 <header>
-<h2>📊 SQ・日経平均分析</h2>
-<div>日本株の売買判断サポート</div>
+<h1>SQ・日経平均分析</h1>
+<div class="sub">日本株の需給・相場チェックアプリ</div>
 </header>
+
 <main>
-<div class="card">
-<h3>① 株価データ入力</h3>
-<label>日経平均株価</label>
-<input id="nikkei" type="number" placeholder="例：50000">
+<section class="card">
+<h2>日経平均</h2>
+<div class="muted">最新取得価格</div>
+<div class="big" id="nikkei">--- 円</div>
+<div class="grid">
+<div class="stat"><span class="muted">前日比</span><strong id="change">---</strong></div>
+<div class="stat"><span class="muted">25日移動平均</span><strong id="ma25">---</strong></div>
+</div>
+<div class="status" id="marketStatus">株価データ未取得</div>
+<button onclick="getNikkei()">日経平均を更新</button>
+<label>日経平均 手入力（自動取得できない場合）</label>
+<input id="manualNikkei" type="number" placeholder="例：50000">
+<button class="secondary" onclick="saveManualNikkei()">手入力の株価を保存</button>
+</section>
+
+<section class="card">
+<h2>SQ値</h2>
+<div class="muted">登録している最新SQ値</div>
+<div class="big" id="sqDisplay">--- 円</div>
 <label>SQ値</label>
-<input id="sq" type="number" placeholder="例：49500">
-<label>日経平均25日移動平均</label>
-<input id="ma" type="number" placeholder="例：49000">
-<label>前日の日経平均終値</label>
-<input id="prev" type="number" placeholder="例：49800">
-<button onclick="analyze()">分析する</button>
-</div>
-<div class="card">
-<h3>② SQと日経平均の比較</h3>
-<div class="small">日経平均とSQ値の差</div>
-<div class="value" id="diff">---</div>
-<div class="small">SQ値に対する乖離率</div>
-<div class="value" id="rate">---</div>
-</div>
-<div class="card">
-<h3>③ 売買判断</h3>
-<div class="result" id="signal">株価データを入力してください</div>
-<p id="detail">入力後に分析結果を表示します。</p>
-</div>
-<div class="card">
-<h3>④ 判断ルール</h3>
-<p>🟢 日経平均がSQ値より上：買い優勢の参考</p>
-<p>🔴 日経平均がSQ値より下：売り優勢の参考</p>
-<p>📈 25日線より上：上昇基調の参考</p>
-<p>📉 25日線より下：下落基調の参考</p>
-<p class="small">※SQ値だけで相場の方向は決まりません。出来高、先物、為替なども確認してください。</p>
-</div>
-<div class="card">
-<h3>⑤ データ更新について</h3>
-<p>株価とSQ値は手入力方式です。最新値を証券会社などで確認して入力してください。</p>
-<p class="small">この試作品はリアルタイム株価配信には対応していません。</p>
-</div>
-</main>
-<script>
-function analyze(){
-const n=Number(document.getElementById('nikkei').value);
-const s=Number(document.getElementById('sq').value);
-const m=Number(document.getElementById('ma').value);
-const p=Number(document.getElementById('prev').value);
-if(!n||!s||!m||!p){
-alert('4項目すべて入力してください');
-return;
-}
-const d=n-s;
-const r=d/s*100;
-document.getElementById('diff').textContent=
-(d>=0?'+':'')+d.toLocaleString('ja-JP')+'円';
-document.getElementById('rate').textContent=
-(d>=0?'+':'')+r.toFixed(2)+'%';
-let score=0;
-if(n>s)score++;
-if(n>m)score++;
-if(n>p)score++;
-let result='',detail='';
-if(score===3){
-result='🟢 買い優勢';
-detail='SQ値・25日線・前日終値をすべて上回っています。上昇方向に勢いがある状態です。';
-}else if(score===0){
-result='🔴 売り優勢';
-detail='SQ値・25日線・前日終値をすべて下回っています。下落方向に注意が必要です。';
-}else{
-result='🟡 判断保留・様子見';
-detail='上昇と下落の条件が混在しています。方向感を確認しましょう。';
-}
-document.getElementById('signal').textContent=result;
-document.getElementById('detail').textContent=detail;
-}
-</script>
-</body>
-</html>
-HTML
-
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SQ・日経平均アプリ</title>
-<style>
-body{font-family:sans-serif;background:#f3f5f8;margin:0;padding:16px;color:#222}
-h2{text-align:center}
-.card{background:white;padding:16px;margin:12px 0;border-radius:12px}
-.value{font-size:27px;font-weight:bold;margin:8px 0}
-button{background:#1769aa;color:white;border:0;padding:12px 18px;border-radius:8px;font-size:16px}
-input{font-size:18px;padding:10px;width:90%;margin:8px 0}
-.small{font-size:13px;color:#666}
-#status{color:#1769aa}
-</style>
-</head>
-<body>
-
-<h2>📈 SQ・日経平均アプリ</h2>
-
-<div class="card">
-<h3>日経平均（日足データ）</h3>
-<div class="value" id="nikkei">取得中...</div>
-<div id="change">---</div>
-<p>25日移動平均：<b id="ma">---</b></p>
-<p>データ日付：<span id="date">---</span></p>
-<p class="small" id="status">株価を取得しています...</p>
-<button onclick="getData()">株価を更新</button>
-</div>
-
-<div class="card">
-<h3>SQ値（公式発表値）</h3>
-<input id="sq" type="number" placeholder="SQ値を入力">
+<input id="sqInput" type="number" step="0.01" placeholder="SQ値を入力">
+<label>SQ日</label>
+<input id="sqDate" type="date">
 <button onclick="saveSQ()">SQ値を保存</button>
-<p>登録中のSQ値：<b id="savedSQ">未登録</b></p>
-</div>
+<div class="status" id="sqStatus"></div>
+</section>
 
-<div class="card">
-<h3>売買判断の参考</h3>
-<p>日経平均とSQ値の差</p>
-<div class="value" id="diff">---</div>
-<p id="signal">SQ値を登録してください</p>
-<p class="small">※単純な比較指標です。売買を保証するものではありません。</p>
-</div>
+<section class="card">
+<h2>裁定残高の記録</h2>
+<div class="muted">JPX公表データを確認して入力してください。</div>
+<label>データ基準日</label>
+<input id="arbDate" type="date">
 
-<div class="card">
-<p class="small">
-データ元：Yahoo Finance（非公式取得）<br>
-株価は遅延・欠損する場合があります。投資判断の前に証券会社の画面で確認してください。
-</p>
+<div class="grid">
+<div>
+<label>裁定買い残（株数）</label>
+<input id="buyShares" type="number" placeholder="株数">
 </div>
+<div>
+<label>裁定売り残（株数）</label>
+<input id="sellShares" type="number" placeholder="株数">
+</div>
+<div>
+<label>裁定買い残（金額・億円）</label>
+<input id="buyAmount" type="number" placeholder="億円">
+</div>
+<div>
+<label>裁定売り残（金額・億円）</label>
+<input id="sellAmount" type="number" placeholder="億円">
+</div>
+</div>
+<button onclick="saveArbitrage()">裁定残高を保存</button>
+<div class="status" id="arbStatus"></div>
+<hr>
+<div class="grid">
+<div class="stat"><span class="muted">最新の買い残</span><strong id="latestBuy">---</strong></div>
+<div class="stat"><span class="muted">最新の売り残</span><strong id="latestSell">---</strong></div>
+<div class="stat"><span class="muted">買い残（金額）</span><strong id="latestBuyAmount">---</strong></div>
+<div class="stat"><span class="muted">売り残（金額）</span><strong id="latestSellAmount">---</strong></div>
+</div>
+</section>
+
+<section class="card">
+<h2>裁定残高の記録履歴</h2>
+<div class="muted">保存したデータを新しい順に表示します。</div>
+<div id="history"></div>
+<button class="secondary" onclick="exportData()">記録データをダウンロード</button>
+<button class="danger" onclick="clearHistory()">履歴を全削除</button>
+</section>
+
+<section class="card">
+<h2>データ確認先</h2>
+<div class="muted">
+裁定取引残高はJPXの公表資料を確認してください。日次データと週次データでは集計内容が異なる場合があります。
+</div>
+<p><a href="https://www.jpx.co.jp/markets/statistics-equities/program/index.html" target="_blank" style="color:#8fc4ff">JPX 裁定取引・プログラム売買データ</a></p>
+<p><a href="https://www.jpx.co.jp/markets/derivatives/special-quotation/" target="_blank" style="color:#8fc4ff">JPX SQ関連情報</a></p>
+</section>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
-let nikkeiValue = null;
 
-function showSQ(){
-  const sq = localStorage.getItem("mySQ");
-  $("savedSQ").textContent = sq ? Number(sq).toLocaleString("ja-JP") + " 円" : "未登録";
-  $("sq").value = sq || "";
-  judge();
+function load(){
+  const sq = JSON.parse(localStorage.getItem("sqData") || "null");
+  if(sq){
+    $("sqDisplay").textContent = Number(sq.value).toLocaleString("ja-JP") + " 円";
+    $("sqInput").value = sq.value;
+    $("sqDate").value = sq.date || "";
+  }
+  const saved = JSON.parse(localStorage.getItem("nikkeiData") || "null");
+  if(saved){
+    $("nikkei").textContent = Number(saved.price).toLocaleString("ja-JP") + " 円";
+    $("marketStatus").textContent = "保存データ：" + saved.date;
+  }
+  renderHistory();
+  showLatest();
+}
+
+async function getNikkei(){
+  $("marketStatus").textContent = "株価を取得しています...";
+  try{
+    const api = "https://query1.finance.yahoo.com/v8/finance/chart/%5EN225?range=3mo&interval=1d";
+    const url = "https://api.allorigins.win/raw?url=" + encodeURIComponent(api);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const response = await fetch(url,{signal:controller.signal});
+    clearTimeout(timer);
+    if(!response.ok) throw new Error("通信エラー");
+    const data = await response.json();
+    const result = data.chart.result[0];
+    const quotes = result.indicators.quote[0].close.filter(v => v !== null);
+    if(quotes.length < 26) throw new Error("データ不足");
+    const price = quotes[quotes.length-1];
+    const previous = quotes[quotes.length-2];
+    const ma = quotes.slice(-25).reduce((a,b)=>a+b,0)/25;
+    const date = new Date(result.timestamp[result.timestamp.length-1]*1000)
+      .toLocaleDateString("ja-JP");
+    $("nikkei").textContent = Math.round(price).toLocaleString("ja-JP") + " 円";
+    const diff = price-previous;
+    $("change").textContent = (diff>0?"+":"") + diff.toFixed(2);
+    $("change").className = diff>=0 ? "green" : "red";
+    $("ma25").textContent = Math.round(ma).toLocaleString("ja-JP");
+    $("marketStatus").textContent = "取得日：" + date + "（外部データ）";
+    localStorage.setItem("nikkeiData",JSON.stringify({price,date,ma,change:diff}));
+  }catch(error){
+    $("marketStatus").textContent = "自動取得できませんでした。手入力をご利用ください。";
+  }
+}
+
+function saveManualNikkei(){
+  const value = Number($("manualNikkei").value);
+  if(!value || value<=0){alert("株価を入力してください");return;}
+  const date = new Date().toLocaleDateString("ja-JP");
+  localStorage.setItem("nikkeiData",JSON.stringify({price:value,date}));
+  $("nikkei").textContent = value.toLocaleString("ja-JP")+" 円";
+  $("marketStatus").textContent = "手入力で保存：" + date;
 }
 
 function saveSQ(){
-  const v = Number($("sq").value);
-  if(!v || v <= 0){
-    alert("正しいSQ値を入力してください");
+  const value = Number($("sqInput").value);
+  if(!value || value<=0){alert("SQ値を入力してください");return;}
+  const date = $("sqDate").value;
+  localStorage.setItem("sqData",JSON.stringify({value,date}));
+  $("sqDisplay").textContent = value.toLocaleString("ja-JP")+" 円";
+  $("sqStatus").textContent = "保存しました";
+}
+
+function saveArbitrage(){
+  const date = $("arbDate").value;
+  const fields = ["buyShares","sellShares","buyAmount","sellAmount"];
+  const values = fields.map(id => $(id).value);
+  if(!date || values.some(v=>v==="")){
+    alert("基準日と4項目を入力してください");return;
+  }
+  const record = {
+    date,
+    buyShares:Number(values[0]),
+    sellShares:Number(values[1]),
+    buyAmount:Number(values[2]),
+    sellAmount:Number(values[3])
+  };
+  const history = JSON.parse(localStorage.getItem("arbHistory") || "[]");
+  const index = history.findIndex(x=>x.date===date);
+  if(index>=0) history[index]=record;
+  else history.push(record);
+  history.sort((a,b)=>b.date.localeCompare(a.date));
+  localStorage.setItem("arbHistory",JSON.stringify(history));
+  $("arbStatus").textContent = "裁定残高を保存しました";
+  renderHistory();
+  showLatest();
+}
+
+function showLatest(){
+  const h = JSON.parse(localStorage.getItem("arbHistory") || "[]");
+  if(!h.length) return;
+  const x=h[0];
+  $("latestBuy").textContent=x.buyShares.toLocaleString("ja-JP")+" 株";
+  $("latestSell").textContent=x.sellShares.toLocaleString("ja-JP")+" 株";
+  $("latestBuyAmount").textContent=x.buyAmount.toLocaleString("ja-JP")+" 億円";
+  $("latestSellAmount").textContent=x.sellAmount.toLocaleString("ja-JP")+" 億円";
+}
+
+function renderHistory(){
+  const h=JSON.parse(localStorage.getItem("arbHistory") || "[]");
+  $("history").innerHTML="";
+  if(!h.length){
+    $("history").textContent="まだ記録はありません。";
     return;
   }
-  localStorage.setItem("mySQ",v);
-  showSQ();
-  alert("SQ値を保存しました");
+  h.forEach(x=>{
+    const div=document.createElement("div");
+    div.className="record";
+    div.textContent=x.date+"｜買い "+x.buyShares.toLocaleString()+"株 / 売り "+x.sellShares.toLocaleString()+"株｜買い "+x.buyAmount.toLocaleString()+"億円 / 売り "+x.sellAmount.toLocaleString()+"億円";
+    $("history").appendChild(div);
+  });
 }
 
-function judge(){
-  const sq = Number(localStorage.getItem("mySQ"));
-  if(!nikkeiValue || !sq){
-    $("diff").textContent = "---";
-    $("signal").textContent = "株価とSQ値を確認してください";
-    return;
-  }
-  const d = nikkeiValue - sq;
-  $("diff").textContent = (d > 0 ? "+" : "") + d.toLocaleString("ja-JP") + " 円";
-  $("signal").textContent = d > 0
-    ? "日経平均がSQ値を上回っています"
-    : d < 0
-    ? "日経平均がSQ値を下回っています"
-    : "日経平均とSQ値が同じです";
+function exportData(){
+  const data={
+    sq:localStorage.getItem("sqData"),
+    nikkei:localStorage.getItem("nikkeiData"),
+    arbitrage:localStorage.getItem("arbHistory")
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="sq-nikkei-data.json";a.click();
+  URL.revokeObjectURL(url);
 }
 
-async function getData(){
-  $("status").textContent = "株価を取得しています...";
-  try{
-    const url = "https://query1.finance.yahoo.com/v8/finance/chart/%5EN225?range=3mo&interval=1d";
-    const response = await fetch(
-  "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
-);
-if(!response.ok) throw new Error("通信エラー " + response.status);
-const json = await response.json();
-    const result = json.chart.result[0];
-    const closes = result.indicators.quote[0].close.filter(x => x !== null);
-    if(closes.length < 25) throw new Error("株価データが不足しています");
-
-    nikkeiValue = closes[closes.length-1];
-    const previous = closes.length >= 2 ? closes[closes.length-2] : null;
-    const ma = closes.slice(-25).reduce((a,b)=>a+b,0)/25;
-    const timestamp = result.timestamp[result.timestamp.length-1];
-
-    $("nikkei").textContent = Math.round(nikkeiValue).toLocaleString("ja-JP") + " 円";
-    $("ma").textContent = Math.round(ma).toLocaleString("ja-JP") + " 円";
-    $("date").textContent = new Date(timestamp*1000).toLocaleDateString("ja-JP");
-
-    $("change").textContent = previous
-      ? "前日比 " + (nikkeiValue-previous >= 0 ? "+" : "") +
-        Math.round(nikkeiValue-previous).toLocaleString("ja-JP") + " 円"
-      : "---";
-
-    $("status").textContent = "取得成功。取得時刻：" + new Date().toLocaleString("ja-JP");
-    judge();
-    localStorage.setItem("lastNikkei",nikkeiValue);
-  }catch(e){
-    $("status").textContent = "取得できませんでした：" + e.message;
-    const old = localStorage.getItem("lastNikkei");
-    if(old){
-      $("nikkei").textContent = Number(old).toLocaleString("ja-JP") + " 円（前回取得値）";
-      nikkeiValue = Number(old);
-      judge();
-    }
-  }
+function clearHistory(){
+  if(!confirm("裁定残高の履歴をすべて削除しますか？")) return;
+  localStorage.removeItem("arbHistory");
+  renderHistory();
+  showLatest();
 }
 
-showSQ();
-getData();
+load();
 </script>
 </body>
 </html>
