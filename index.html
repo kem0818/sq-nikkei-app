@@ -200,9 +200,11 @@ async function getData(){
   $("status").textContent = "株価を取得しています...";
   try{
     const url = "https://query1.finance.yahoo.com/v8/finance/chart/%5EN225?range=3mo&interval=1d";
-    const response = await fetch("https://proxy.cors.dev/" + url);
-    if(!response.ok) throw new Error("通信エラー " + response.status);
-    const json = await response.json();
+    const response = await fetch(
+  "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)
+);
+if(!response.ok) throw new Error("通信エラー " + response.status);
+const json = await response.json();
     const result = json.chart.result[0];
     const closes = result.indicators.quote[0].close.filter(x => x !== null);
     if(closes.length < 25) throw new Error("株価データが不足しています");
