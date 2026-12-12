@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>SQ・日経平均分析</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f7;color:#172b42;font-family:Arial,sans-serif}
+header{background:#10243a;color:white;padding:22px 16px}
+header h2{margin:0 0 6px}
+main{padding:14px;max-width:600px;margin:auto}
+.card{background:white;border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:17px}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:#1769aa;color:white;font-size:17px;font-weight:bold;margin-top:15px}
+.value{font-size:27px;font-weight:bold;margin:8px 0}
+.result{font-size:21px;font-weight:bold;padding:15px;border-radius:9px;background:#e8f1fa}
+.small{font-size:12px;color:#65758a}
+.green{color:#07834a}.red{color:#d13c3c}
+</style>
+</head>
+<body>
+<header>
+<h2>📊 SQ・日経平均分析</h2>
+<div>日本株の売買判断サポート</div>
+</header>
+<main>
+<div class="card">
+<h3>① 株価データ入力</h3>
+<label>日経平均株価</label>
+<input id="nikkei" type="number" placeholder="例：50000">
+<label>SQ値</label>
+<input id="sq" type="number" placeholder="例：49500">
+<label>日経平均25日移動平均</label>
+<input id="ma" type="number" placeholder="例：49000">
+<label>前日の日経平均終値</label>
+<input id="prev" type="number" placeholder="例：49800">
+<button onclick="analyze()">分析する</button>
+</div>
+<div class="card">
+<h3>② SQと日経平均の比較</h3>
+<div class="small">日経平均とSQ値の差</div>
+<div class="value" id="diff">---</div>
+<div class="small">SQ値に対する乖離率</div>
+<div class="value" id="rate">---</div>
+</div>
+<div class="card">
+<h3>③ 売買判断</h3>
+<div class="result" id="signal">株価データを入力してください</div>
+<p id="detail">入力後に分析結果を表示します。</p>
+</div>
+<div class="card">
+<h3>④ 判断ルール</h3>
+<p>🟢 日経平均がSQ値より上：買い優勢の参考</p>
+<p>🔴 日経平均がSQ値より下：売り優勢の参考</p>
+<p>📈 25日線より上：上昇基調の参考</p>
+<p>📉 25日線より下：下落基調の参考</p>
+<p class="small">※SQ値だけで相場の方向は決まりません。出来高、先物、為替なども確認してください。</p>
+</div>
+<div class="card">
+<h3>⑤ データ更新について</h3>
+<p>株価とSQ値は手入力方式です。最新値を証券会社などで確認して入力してください。</p>
+<p class="small">この試作品はリアルタイム株価配信には対応していません。</p>
+</div>
+</main>
+<script>
+function analyze(){
+const n=Number(document.getElementById('nikkei').value);
+const s=Number(document.getElementById('sq').value);
+const m=Number(document.getElementById('ma').value);
+const p=Number(document.getElementById('prev').value);
+if(!n||!s||!m||!p){
+alert('4項目すべて入力してください');
+return;
+}
+const d=n-s;
+const r=d/s*100;
+document.getElementById('diff').textContent=
+(d>=0?'+':'')+d.toLocaleString('ja-JP')+'円';
+document.getElementById('rate').textContent=
+(d>=0?'+':'')+r.toFixed(2)+'%';
+let score=0;
+if(n>s)score++;
+if(n>m)score++;
+if(n>p)score++;
+let result='',detail='';
+if(score===3){
+result='🟢 買い優勢';
+detail='SQ値・25日線・前日終値をすべて上回っています。上昇方向に勢いがある状態です。';
+}else if(score===0){
+result='🔴 売り優勢';
+detail='SQ値・25日線・前日終値をすべて下回っています。下落方向に注意が必要です。';
+}else{
+result='🟡 判断保留・様子見';
+detail='上昇と下落の条件が混在しています。方向感を確認しましょう。';
+}
+document.getElementById('signal').textContent=result;
+document.getElementById('detail').textContent=detail;
+}
+</script>
+</body>
+</html>
