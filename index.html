@@ -168,7 +168,7 @@ function showMarket(data,source){
  if(!result)throw new Error(data?.chart?.error?.description||'株価データが見つかりません');
  const meta=result.meta||{}, closes=(result.indicators?.quote?.[0]?.close||[]).filter(v=>v!==null&&Number.isFinite(Number(v))).map(Number);
  const price=Number(meta.regularMarketPrice??closes.at(-1));
- const prev=Number(meta.chartPreviousClose??meta.previousClose??closes.at(-2));
+ const prev=Number(closes.at(-2) ?? meta.previousClose ?? meta.chartPreviousClose);
  if(!(price>0)||!(prev>0)||closes.length<20)throw new Error('株価または過去データが不足しています');
  const last25=closes.slice(-25),ma=last25.reduce((a,b)=>a+b,0)/last25.length;
  market={price,prev,change:price-prev,changePct:(price-prev)/prev*100,ma};
