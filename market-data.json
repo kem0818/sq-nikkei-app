@@ -18,9 +18,9 @@
       "type": "major"
     },
     "source": "JPX",
-    "updatedAt": "2026-12-13 15:27:35"
+    "updatedAt": "2026-12-13 15:31:51"
   },
-  "updatedAt": "2026-12-13 15:27:36",
+  "updatedAt": "2026-12-13 15:31:52",
   "arbitrage": {
     "status_daily": "取得成功",
     "status_weekly": "別統計・未取得",
@@ -36,7 +36,7 @@
       "sell_next": 0,
       "source": "https://www.jpx.co.jp/markets/statistics-equities/program/t13vrt000002rdso-att/261209.pdf",
       "status": "取得成功",
-      "updatedAt": "2026-12-13 15:27:36"
+      "updatedAt": "2026-12-13 15:31:52"
     },
     "weekly_note": "週次プログラム売買と日次裁定残高は別の統計です。"
   }
