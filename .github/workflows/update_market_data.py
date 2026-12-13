@@ -33,8 +33,6 @@ HEADERS = {
 
 TIMEOUT = 40
 
-NUMBER_PATTERN = r"[▲△+\-－]?\s*[\d,]+"
-
 
 # =====================================
 # 共通処理
@@ -241,7 +239,6 @@ def get_latest_daily_pdf():
             "JPXから裁定取引PDFを発見できません"
         )
 
-    # 日付が新しいPDFを選択
     def date_key(item):
         match = re.search(
             r"(\d{4})年(\d{1,2})月(\d{1,2})日",
@@ -337,7 +334,7 @@ def parse_number(value):
 
 
 # =====================================
-# 5. 裁定残高の表を正しく特定
+# 5. 裁定残高の表を読み取る
 # =====================================
 
 def extract_position_row(tables, label):
@@ -355,7 +352,7 @@ def extract_position_row(tables, label):
             )
         )
 
-        # 裁定ポジションの表以外は対象外
+        # 売り・買いポジションの両方がある表だけ対象
         if (
             "売りポジション" not in table_text
             or "買いポジション" not in table_text
@@ -367,33 +364,49 @@ def extract_position_row(tables, label):
             if not row:
                 continue
 
-            row_text = normalize(
-                " ".join(str(cell or "") for cell in row)
-            )
+            # ラベルがあるセルを探す
+            label_index = None
 
-            if label not in row_text:
+            for index, cell in enumerate(row):
+
+                cell_text = normalize(
+                    str(cell or "")
+                )
+
+                if label in cell_text:
+                    label_index = index
+                    break
+
+            if label_index is None:
                 continue
 
-            # 株数・金額という行の数値だけ取得
+            # ラベルより右側の6セルから
+            # それぞれ最初の数字だけ取得する
             values = []
 
-            for cell in row:
+            for cell in row[label_index + 1:]:
 
                 if cell is None:
                     continue
 
-                cell_text = normalize(str(cell))
-
-                if label in cell_text:
-                    cell_text = cell_text.replace(label, "")
+                cell_text = unicodedata.normalize(
+                    "NFKC",
+                    str(cell)
+                )
 
                 matches = re.findall(
-                    NUMBER_PATTERN,
+                    r"[▲△+\-－]?\s*[\d,]+",
                     cell_text
                 )
 
-                for match in matches:
-                    values.append(parse_number(match))
+                if not matches:
+                    continue
+
+                # 前日比などが同じセルに結合されていても
+                # 最初の数字だけを使用する
+                values.append(
+                    parse_number(matches[0])
+                )
 
             if len(values) != 6:
                 continue
@@ -407,28 +420,32 @@ def extract_position_row(tables, label):
                 "buy": values[5]
             }
 
-            # 内訳と合計が一致するか検証
+            # 合計と内訳の整合性を検証
             if (
-                result["sell_current"] + result["sell_next"]
+                result["sell_current"]
+                + result["sell_next"]
                 != result["sell"]
             ):
+                print("売り残の合計が不一致:", result)
                 continue
 
             if (
-                result["buy_current"] + result["buy_next"]
+                result["buy_current"]
+                + result["buy_next"]
                 != result["buy"]
             ):
+                print("買い残の合計が不一致:", result)
                 continue
 
             print(
-                "裁定残高の表を確認:",
+                "裁定残高の読み取り成功:",
                 result
             )
 
             return result
 
     raise ValueError(
-        "裁定ポジション表の数値を正しく確認できません"
+        "裁定ポジション表の6項目を正しく読み取れません"
     )
 
 
@@ -453,15 +470,9 @@ def extract_position_date(text):
     year = int(year_match.group(1))
 
     date_match = re.search(
-        r"現物ポジション（(\d{1,2})月(\d{1,2})日現在）",
+        r"現物ポジション[（(](\d{1,2})月(\d{1,2})日現在[）)]",
         normalized
     )
-
-    if not date_match:
-        date_match = re.search(
-            r"現物ポジション\((\d{1,2})月(\d{1,2})日現在\)",
-            normalized
-        )
 
     if not date_match:
         raise ValueError(
@@ -552,7 +563,7 @@ def update_arbitrage(data):
             repr(error)
         )
 
-    # 週次プログラム売買は別統計として扱う
+    # 週次プログラム売買は別統計
     arbitrage["status_weekly"] = "別統計・未取得"
 
     arbitrage["weekly_note"] = (
