@@ -28,19 +28,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests beautifulsoup4
 
-      - name: Run SQ data collection
-        run: |
-          python github/workflows/update_market_data.py
+      - name: Run Python
+        run: python .github/workflows/update_market_data.py
 
       - name: Check JSON
         run: |
-          if [ ! -f market-data.json ]; then
-            echo "market-data.json not found"
-            exit 1
-          fi
+          test -f market-data.json
           cat market-data.json
 
-      - name: Save JSON to GitHub
+      - name: Save JSON
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
