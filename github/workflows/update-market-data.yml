@@ -2,15 +2,15 @@
 name: Update SQ Market Data
 
 on:
-  schedule:
-    - cron: "0 2 * * 1-5"
   workflow_dispatch:
+  schedule:
+    - cron: "0 10 * * 1-5"
 
 permissions:
   contents: write
 
 jobs:
-  update:
+  update-market-data:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,16 +24,25 @@ jobs:
 
       - name: Install packages
         run: |
+          python -m pip install --upgrade pip
           pip install requests beautifulsoup4
 
-      - name: Get SQ data
-        run: |
-          python update_market_data.py
+      - name: Run Python
+        run: python github/workflows/update_market_data.py
 
-      - name: Save JSON
+      - name: Check JSON file
+        run: |
+          ls -la
+          if [ ! -f market-data.json ]; then
+            echo "ERROR: market-data.json was not created"
+            exit 1
+          fi
+          cat market-data.json
+
+      - name: Save updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add market-data.json
-          git diff --cached --quiet || git commit -m "Update SQ market data"
+          git diff --cached --quiet || git commit -m "Update market data"
           git push
