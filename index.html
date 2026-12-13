@@ -1,271 +1,691 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b4e">
 <title>SQ・日経平均アプリ</title>
+
 <style>
-:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172334;background:#f2f5f9}
-*{box-sizing:border-box}body{margin:0}.wrap{max-width:780px;margin:auto;padding:14px}
-header{background:linear-gradient(135deg,#102b4e,#1762a2);color:#fff;padding:22px;border-radius:18px;margin:5px 0 14px}
-h1{font-size:23px;margin:0 0 5px}.sub{font-size:12px;opacity:.86}
-.card{background:#fff;border:1px solid #e1e7ef;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #102b4e0b}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.stat{background:#f6f8fb;border-radius:12px;padding:12px;min-width:0}
-.muted{font-size:12px;color:#64748b}.stat strong{display:block;font-size:21px;margin-top:3px;overflow-wrap:anywhere}
-.pill{display:inline-block;border-radius:99px;background:#eaf2fb;color:#17558e;padding:5px 10px;font-size:11px;font-weight:700}
-.big{font-size:27px;font-weight:800;margin:8px 0 3px}.green{color:#07834d}.red{color:#c33c3c}.neutral{color:#526174}
-label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}
-input,select,button{font:inherit;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172334}
-button{background:#145ca8;color:#fff;border:0;font-weight:750;margin-top:10px;cursor:pointer}
-button.secondary{background:#edf3fa;color:#174c80;border:1px solid #d5e2f0}
-button.dark{background:#334155}.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.note{font-size:12px;line-height:1.65;color:#64748b;white-space:pre-line}
-.status{font-size:12px;color:#526174;margin-top:9px;white-space:pre-line}
-hr{border:0;border-top:1px solid #e8edf3;margin:14px 0}
-.section-title{font-size:16px;font-weight:800}
-.history{font-size:12px;line-height:1.7;white-space:pre-line;color:#475569;overflow-wrap:anywhere}
-footer{font-size:11px;line-height:1.6;color:#718096;padding:12px 3px}
-@media(max-width:420px){.wrap{padding:10px}.card{padding:13px}.stat strong{font-size:18px}.big{font-size:24px}}
+:root {
+  font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:#172334;
+  background:#f1f5f9;
+}
+* {box-sizing:border-box}
+body {margin:0}
+.wrap {max-width:760px;margin:auto;padding:12px}
+header {
+  background:linear-gradient(135deg,#102b4e,#1762a2);
+  color:white;padding:23px 18px;border-radius:18px;
+  margin:5px 0 14px;
+}
+h1 {font-size:23px;margin:0 0 6px}
+.sub {font-size:12px;opacity:.85}
+.card {
+  background:white;border:1px solid #e2e8f0;
+  border-radius:16px;padding:16px;margin:12px 0;
+  box-shadow:0 3px 12px #102b4e0b;
+}
+.section-title {font-size:16px;font-weight:800}
+.row {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:8px;flex-wrap:wrap;
+}
+.grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin-top:12px;
+}
+.stat {
+  background:#f6f8fb;border-radius:12px;
+  padding:12px;min-width:0;
+}
+.muted {font-size:12px;color:#64748b}
+.stat strong {
+  display:block;font-size:20px;margin-top:5px;
+  overflow-wrap:anywhere;
+}
+.big {font-size:28px;font-weight:850;margin:9px 0 5px}
+.green {color:#07834d}
+.red {color:#c33c3c}
+.neutral {color:#526174}
+.pill {
+  display:inline-block;border-radius:99px;
+  background:#eaf2fb;color:#17558e;
+  padding:5px 10px;font-size:11px;font-weight:750;
+}
+.status {
+  font-size:12px;color:#64748b;
+  line-height:1.7;white-space:pre-line;margin-top:10px;
+}
+.note {
+  font-size:12px;line-height:1.7;color:#64748b;
+}
+hr {border:0;border-top:1px solid #e8edf3;margin:15px 0}
+label {display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,button {
+  width:100%;padding:12px;border:1px solid #cbd5e1;
+  border-radius:10px;font:inherit;
+}
+button {
+  background:#145ca8;color:white;border:0;
+  font-weight:750;margin-top:10px;
+}
+button.secondary {background:#edf3fa;color:#174c80}
+.btnrow {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.history {font-size:12px;line-height:1.8;color:#475569;white-space:pre-line}
+footer {font-size:11px;line-height:1.7;color:#718096;padding:12px 3px}
+@media(max-width:420px) {
+  .wrap {padding:9px}
+  .card {padding:13px}
+  .stat strong {font-size:17px}
+  .big {font-size:25px}
+}
 </style>
 </head>
+
 <body>
 <main class="wrap">
+
 <header>
- <h1>📈 SQ・日経平均アプリ</h1>
- <div class="sub">個人投資用｜無料データ取得｜スマートフォン対応</div>
+  <h1>📈 SQ・日経平均アプリ</h1>
+  <div class="sub">日本株投資サポート｜自動データ取得版</div>
 </header>
 
+<!-- 日経平均 -->
 <section class="card">
- <div class="row"><span class="section-title">日経平均</span><span class="pill" id="marketBadge">自動取得待ち</span></div>
- <div class="big neutral" id="nikkeiView">取得前</div>
- <div class="grid">
-  <div class="stat"><div class="muted">前日比</div><strong id="changeView">—</strong></div>
-  <div class="stat"><div class="muted">前日比率</div><strong id="changePctView">—</strong></div>
-  <div class="stat"><div class="muted">25日移動平均</div><strong id="maView">—</strong></div>
-  <div class="stat"><div class="muted">SQ値との乖離率</div><strong id="sqGapView">—</strong></div>
- </div>
- <div class="status" id="marketStatus">ページを開くと日経平均を自動取得します。</div>
- <div class="btnrow">
+  <div class="row">
+    <span class="section-title">日経平均</span>
+    <span class="pill" id="marketBadge">取得待ち</span>
+  </div>
+
+  <div class="big neutral" id="nikkeiView">取得中...</div>
+
+  <div class="grid">
+    <div class="stat">
+      <div class="muted">前日比</div>
+      <strong id="changeView">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">前日比率</div>
+      <strong id="changePctView">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">25日移動平均</div>
+      <strong id="maView">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">SQ値との乖離率</div>
+      <strong id="sqGapView">—</strong>
+    </div>
+  </div>
+
+  <div class="status" id="marketStatus">
+    日経平均を取得しています。
+  </div>
+
   <button id="refreshBtn">日経平均を更新</button>
-  <button class="secondary" id="retryBtn">再取得する</button>
- </div>
- <p class="note">Yahoo Financeのチャートデータを無料プロキシ経由で取得します。非公式データのため、取得遅延・停止・数値差が起きる場合があります。売買前は証券会社等でも確認してください。</p>
+
+  <p class="note">
+    株価データはYahoo Financeの無料チャート情報を利用します。
+    非公式データのため、売買前には証券会社でも確認してください。
+  </p>
 </section>
 
+<!-- SQ -->
 <section class="card">
- <div class="section-title">SQ値の登録</div>
- <div class="grid">
-  <div><label for="sqDate">SQ算出日</label><input id="sqDate" type="date"></div>
-  <div><label for="sqInput">SQ値（円）</label><input id="sqInput" type="number" step="0.01" placeholder="例：57478.81"></div>
- </div>
- <button id="saveSqBtn">SQ値を保存</button>
- <div class="status" id="sqStatus">SQ値は公表値を確認して入力してください。</div>
- <hr>
- <div class="row"><span class="muted">登録中の最新SQ値</span><strong id="latestSqView">未登録</strong></div>
- <div class="muted" id="latestSqDate"></div>
- <div class="history" id="sqHistory"></div>
- <p class="note">SQ値の自動取得は、この無料版では未実装です。JPX等の公表値を確認して登録してください。</p>
+  <div class="row">
+    <span class="section-title">SQ値・自動取得</span>
+    <span class="pill" id="sqBadge">取得待ち</span>
+  </div>
+
+  <div class="grid">
+    <div class="stat">
+      <div class="muted">メジャーSQ</div>
+      <strong id="majorSq">—</strong>
+      <div class="muted" id="majorDate"></div>
+    </div>
+    <div class="stat">
+      <div class="muted">ミニSQ</div>
+      <strong id="miniSq">—</strong>
+      <div class="muted" id="miniDate"></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="muted">最新SQ値</div>
+  <div class="big neutral" id="latestSq">—</div>
+  <div class="status" id="sqStatus">SQデータを確認しています。</div>
+  <div class="history" id="sqHistory"></div>
 </section>
 
+<!-- 裁定残高 -->
 <section class="card">
- <div class="section-title">裁定取引残高の登録</div>
- <label for="arbDate">公表日・基準日</label><input id="arbDate" type="date">
- <div class="grid">
-  <div><label for="buyShares">裁定買い残（株数）</label><input id="buyShares" type="number" step="1" placeholder="株数"></div>
-  <div><label for="buyAmount">裁定買い残（金額・円）</label><input id="buyAmount" type="number" step="1" placeholder="金額"></div>
-  <div><label for="sellShares">裁定売り残（株数）</label><input id="sellShares" type="number" step="1" placeholder="株数"></div>
-  <div><label for="sellAmount">裁定売り残（金額・円）</label><input id="sellAmount" type="number" step="1" placeholder="金額"></div>
- </div>
- <button id="saveArbBtn">裁定残高を保存</button>
- <div class="status" id="arbStatus">公表資料の数値を入力してください。</div>
- <hr>
- <div class="grid">
-  <div class="stat"><div class="muted">買い残・前回比（株数）</div><strong id="buyShareDiff">—</strong></div>
-  <div class="stat"><div class="muted">売り残・前回比（株数）</div><strong id="sellShareDiff">—</strong></div>
-  <div class="stat"><div class="muted">買い残・前回比（金額）</div><strong id="buyAmountDiff">—</strong></div>
-  <div class="stat"><div class="muted">売り残・前回比（金額）</div><strong id="sellAmountDiff">—</strong></div>
- </div>
- <div class="history" id="arbHistory"></div>
- <p class="note">裁定取引残高はJPXの公表資料を使います。資料の種類により株数・金額の掲載項目や公表頻度が異なります。この欄は手入力保存式です。</p>
- <p class="note"><a href="https://www.jpx.co.jp/english/markets/statistics-equities/program/index.html" target="_blank" rel="noopener">JPX：裁定取引データ（公式）</a></p>
+  <div class="row">
+    <span class="section-title">裁定取引残高・自動取得</span>
+    <span class="pill" id="arbBadge">取得待ち</span>
+  </div>
+
+  <div class="status" id="arbDate">基準日：—</div>
+
+  <div class="grid">
+    <div class="stat">
+      <div class="muted">裁定買い残（千株）</div>
+      <strong id="buyShares">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">裁定売り残（千株）</div>
+      <strong id="sellShares">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">買い残・当限（千株）</div>
+      <strong id="buyCurrent">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">買い残・翌限以降（千株）</div>
+      <strong id="buyNext">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">売り残・当限（千株）</div>
+      <strong id="sellCurrent">—</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">売り残・翌限以降（千株）</div>
+      <strong id="sellNext">—</strong>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section-title">裁定残高・金額</div>
+  <div class="grid">
+    <div class="stat">
+      <div class="muted">裁定買い残（金額）</div>
+      <strong id="buyAmount">未取得</strong>
+    </div>
+    <div class="stat">
+      <div class="muted">裁定売り残（金額）</div>
+      <strong id="sellAmount">未取得</strong>
+    </div>
+  </div>
+
+  <div class="status" id="arbStatus">
+    裁定残高データを確認しています。
+  </div>
+
+  <p class="note">
+    出典：日本取引所グループ（JPX）公式資料。
+    株数は千株単位です。金額データは未取得のため表示していません。
+  </p>
 </section>
 
+<!-- 簡易判定 -->
 <section class="card">
- <div class="section-title">売買環境の簡易判定</div>
- <div class="row"><span class="muted">参考シグナル</span><span class="pill" id="signalPill">データ待ち</span></div>
- <div class="big neutral" id="signal">データを取得してください</div>
- <p class="note" id="reason">日経平均とSQ値・25日移動平均の位置関係を表示します。</p>
- <label for="volume">出来高の傾向（任意入力）</label>
- <select id="volume"><option value="未確認" selected>未確認</option><option value="増加">増加</option><option value="横ばい">横ばい</option><option value="減少">減少</option></select>
- <p class="note">この判定は単純な条件表示です。個別株の売買推奨や将来予測ではありません。</p>
+  <div class="section-title">売買環境の簡易判定</div>
+  <div class="row">
+    <span class="muted">参考シグナル</span>
+    <span class="pill" id="signalPill">データ待ち</span>
+  </div>
+  <div class="big neutral" id="signal">データ取得待ち</div>
+  <p class="note" id="reason">
+    日経平均・SQ値・25日移動平均を比較します。
+  </p>
+  <p class="note">
+    この判定は参考情報です。個別株の売買推奨や将来予測ではありません。
+  </p>
 </section>
 
+<!-- データ管理 -->
 <section class="card">
- <div class="section-title">データ管理</div>
- <div class="btnrow">
-  <button class="secondary" id="exportBtn">登録データを保存</button>
-  <button class="dark" id="clearBtn">入力欄をクリア</button>
- </div>
- <p class="note">データはこの端末・ブラウザ内（localStorage）に保存されます。ブラウザのデータ削除や別端末への変更で消える場合があります。「登録データを保存」でバックアップしてください。</p>
+  <div class="section-title">データ管理</div>
+  <div class="status" id="dataStatus">
+    market-data.json の読み込み待ち
+  </div>
+  <div class="btnrow">
+    <button class="secondary" id="reloadBtn">全データを再取得</button>
+    <button class="secondary" id="backupBtn">データを保存</button>
+  </div>
+  <p class="note">
+    自動取得データはGitHub上のmarket-data.jsonから読み込みます。
+    通信できない場合は再取得してください。
+  </p>
 </section>
 
 <footer>
-株価データ：Yahoo Financeチャート情報（非公式・無料経由）<br>
-SQ・裁定取引残高：公表資料を確認して手動登録<br>
-本アプリは個人用の参考ツールです。データの正確性・更新時刻を確認し、投資判断はご自身で行ってください。
+  株価：Yahoo Financeチャート情報（無料・非公式）
+  <br>
+  SQ・裁定残高：JPX公式公表資料
+  <br>
+  本アプリは個人用の参考ツールです。
+  投資判断はご自身の責任で行ってください。
 </footer>
+
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
-const fmt = n => Number(n).toLocaleString('ja-JP',{maximumFractionDigits:2});
-const today = () => new Date().toLocaleDateString('sv-SE');
-const read = key => { try { return JSON.parse(localStorage.getItem(key)||'[]'); } catch(e) { return []; } };
-const write = (key,val) => localStorage.setItem(key,JSON.stringify(val));
-let market = null;
 
-function latestSq(){
- const a=read('sq_app_sq').sort((x,y)=>y.date.localeCompare(x.date));
- return a[0] || null;
+const fmt = n =>
+  Number(n).toLocaleString("ja-JP", {
+    maximumFractionDigits: 2
+  });
+
+let market = null;
+let marketData = null;
+
+function showText(id, value) {
+  $(id).textContent = value ?? "—";
 }
-function renderSq(){
- const a=read('sq_app_sq').sort((x,y)=>y.date.localeCompare(x.date));
- const s=a[0];
- $('latestSqView').textContent=s?fmt(s.value)+' 円':'未登録';
- $('latestSqDate').textContent=s?'算出日：'+s.date:'';
- $('sqHistory').textContent=a.slice(0,5).map(x=>x.date+'　'+fmt(x.value)+' 円').join('\n');
- if(s){$('sqInput').value=s.value;$('sqDate').value=s.date;}
- renderSignal();
+
+// =================================
+// market-data.json 読み込み
+// =================================
+
+async function loadMarketData() {
+
+  $("dataStatus").textContent =
+    "GitHubの市場データを取得しています...";
+
+  try {
+
+    const response = await fetch(
+      "market-data.json?t=" + Date.now(),
+      {cache:"no-store"}
+    );
+
+    if (!response.ok) {
+      throw new Error("JSON取得エラー：" + response.status);
+    }
+
+    marketData = await response.json();
+
+    renderSq();
+    renderArbitrage();
+
+    $("dataStatus").textContent =
+      "市場データ読み込み成功\n更新日時：" +
+      (marketData.updatedAt || "不明");
+
+  } catch (error) {
+
+    $("dataStatus").textContent =
+      "市場データ取得失敗\n" + error.message;
+
+    $("sqBadge").textContent = "取得失敗";
+    $("arbBadge").textContent = "取得失敗";
+  }
 }
-function renderArb(){
- const a=read('sq_app_arb').sort((x,y)=>y.date.localeCompare(x.date));
- const x=a[0],p=a[1];
- const fields=[['buyShares','buyShareDiff'],['sellShares','sellShareDiff'],['buyAmount','buyAmountDiff'],['sellAmount','sellAmountDiff']];
- for(const [f,id] of fields){
-  const d=x&&p?Number(x[f])-Number(p[f]):null;
-  $(id).textContent=d===null?'—':(d>0?'+':'')+fmt(d);
- }
- $('arbHistory').textContent=a.slice(0,5).map(v=>`${v.date}　買い ${fmt(v.buyShares)}株 / ${fmt(v.buyAmount)}円　売り ${fmt(v.sellShares)}株 / ${fmt(v.sellAmount)}円`).join('\n');
- if(x){
-  $('arbDate').value=x.date;
-  for(const f of ['buyShares','buyAmount','sellShares','sellAmount'])$(f).value=x[f]??'';
- }
+
+// =================================
+// SQ表示
+// =================================
+
+function renderSq() {
+
+  const sq = marketData?.sq;
+
+  if (!sq) return;
+
+  const major = sq.major;
+  const mini = sq.mini;
+  const latest = sq.latest;
+
+  if (major?.value != null) {
+    showText("majorSq", fmt(major.value) + " 円");
+    showText("majorDate", major.date);
+  }
+
+  if (mini?.value != null) {
+    showText("miniSq", fmt(mini.value) + " 円");
+    showText("miniDate", mini.date);
+  }
+
+  if (latest?.value != null) {
+    showText("latestSq", fmt(latest.value) + " 円");
+    showText(
+      "sqStatus",
+      "最新SQ算出日：" + latest.date +
+      "\n取得状態：" + (sq.status || "確認中")
+    );
+  }
+
+  const history = sq.history || {};
+
+  const entries = Object.entries(history)
+    .sort((a,b) => b[0].localeCompare(a[0]))
+    .slice(0,8);
+
+  $("sqHistory").textContent = entries
+    .map(([date,item]) =>
+      date + "　" + fmt(item.value) + " 円　" +
+      (item.type === "major" ? "メジャー" : "ミニ")
+    )
+    .join("\n");
+
+  $("sqBadge").textContent =
+    sq.status || "取得状態不明";
 }
-function renderSignal(){
- if(!market){$('signal').textContent='日経平均の取得待ち';$('signalPill').textContent='データ待ち';return;}
- const s=latestSq(),n=market.price,m=market.ma;
- $('sqGapView').textContent=s?((n-s.value)/s.value*100).toFixed(2)+'%':'SQ未登録';
- if(!s){$('signal').textContent='SQ値を登録してください';$('signalPill').textContent='判定保留';$('reason').textContent='最新SQ値が未登録のため、SQとの比較はできません。';return;}
- let sig='様子見',cls='neutral',why='SQ値と25日線の方向が一致していません。';
- if(n>s.value&&n>m){sig=$('volume').value==='増加'?'買い優勢':'買い候補';cls='green';why='日経平均がSQ値と25日線を上回っています。出来高と翌日の継続を確認してください。';}
- else if(n<s.value&&n<m){sig='売り警戒';cls='red';why='日経平均がSQ値と25日線を下回っています。新規買いは慎重に。';}
- $('signal').textContent=sig;$('signal').className='big '+cls;$('signalPill').textContent=sig;$('reason').textContent=why;
+
+// =================================
+// 裁定残高表示
+// =================================
+
+function renderArbitrage() {
+
+  const arb = marketData?.arbitrage;
+
+  if (!arb) return;
+
+  const d = arb.daily;
+
+  if (!d) {
+    $("arbBadge").textContent = "データなし";
+    return;
+  }
+
+  showText("buyShares", fmt(d.buy));
+  showText("sellShares", fmt(d.sell));
+
+  showText("buyCurrent", fmt(d.buy_current));
+  showText("buyNext", fmt(d.buy_next));
+
+  showText("sellCurrent", fmt(d.sell_current));
+  showText("sellNext", fmt(d.sell_next));
+
+  showText(
+    "arbDate",
+    "基準日：" + (d.date || "不明") +
+    "　単位：" + (d.unit || "千株")
+  );
+
+  showText(
+    "arbStatus",
+    "取得状態：" + (d.status || arb.status_daily || "不明") +
+    "\n更新日時：" + (d.updatedAt || "不明")
+  );
+
+  $("arbBadge").textContent =
+    arb.status_daily || d.status || "取得状態不明";
+
+  // 金額は公式データ未取得のため推計しない
+  showText("buyAmount", "未取得");
+  showText("sellAmount", "未取得");
 }
-function showMarket(data,source){
- const result=data?.chart?.result?.[0];
- if(!result)throw new Error(data?.chart?.error?.description||'株価データが見つかりません');
- const meta=result.meta||{}, closes=(result.indicators?.quote?.[0]?.close||[]).filter(v=>v!==null&&Number.isFinite(Number(v))).map(Number);
- const price=Number(meta.regularMarketPrice??closes.at(-1));
- const prev=Number(closes.at(-2) ?? meta.previousClose ?? meta.chartPreviousClose);
- if(!(price>0)||!(prev>0)||closes.length<20)throw new Error('株価または過去データが不足しています');
- const last25=closes.slice(-25),ma=last25.reduce((a,b)=>a+b,0)/last25.length;
- market={price,prev,change:price-prev,changePct:(price-prev)/prev*100,ma};
- $('nikkeiView').textContent=fmt(price)+' 円';
- $('changeView').textContent=(market.change>0?'+':'')+fmt(market.change)+' 円';
- $('changePctView').textContent=(market.changePct>0?'+':'')+market.changePct.toFixed(2)+'%';
- $('maView').textContent=fmt(ma)+' 円';
- $('changeView').style.color=market.change>=0?'#07834d':'#c33c3c';
- $('changePctView').style.color=market.changePct>=0?'#07834d':'#c33c3c';
- $('marketBadge').textContent='取得成功';
- $('marketStatus').textContent='取得時刻：'+new Date().toLocaleString('ja-JP')+'\nデータ元：Yahoo Finance チャート情報（'+source+'）';
- renderSignal();
+
+// =================================
+// 日経平均取得
+// =================================
+
+function showMarket(data, source) {
+
+  const result = data?.chart?.result?.[0];
+
+  if (!result) {
+    throw new Error(
+      data?.chart?.error?.description ||
+      "株価データが見つかりません"
+    );
+  }
+
+  const meta = result.meta || {};
+
+  const closes = (
+    result.indicators?.quote?.[0]?.close || []
+  )
+    .filter(v => v !== null && Number.isFinite(Number(v)))
+    .map(Number);
+
+  const price = Number(
+    meta.regularMarketPrice ?? closes.at(-1)
+  );
+
+  const prev = Number(
+    closes.at(-2) ??
+    meta.previousClose ??
+    meta.chartPreviousClose
+  );
+
+  if (!(price > 0) || !(prev > 0) || closes.length < 20) {
+    throw new Error("株価または過去データが不足しています");
+  }
+
+  const last25 = closes.slice(-25);
+
+  const ma = last25.reduce((a,b) => a+b,0) / last25.length;
+
+  market = {
+    price,
+    prev,
+    change: price-prev,
+    changePct: (price-prev)/prev*100,
+    ma
+  };
+
+  showText("nikkeiView", fmt(price) + " 円");
+
+  showText(
+    "changeView",
+    (market.change > 0 ? "+" : "") +
+    fmt(market.change) + " 円"
+  );
+
+  showText(
+    "changePctView",
+    (market.changePct > 0 ? "+" : "") +
+    market.changePct.toFixed(2) + "%"
+  );
+
+  showText("maView", fmt(ma) + " 円");
+
+  $("changeView").style.color =
+    market.change >= 0 ? "#07834d" : "#c33c3c";
+
+  $("changePctView").style.color =
+    market.changePct >= 0 ? "#07834d" : "#c33c3c";
+
+  $("marketBadge").textContent = "取得成功";
+
+  $("marketStatus").textContent =
+    "取得時刻：" + new Date().toLocaleString("ja-JP") +
+    "\nデータ元：Yahoo Finance（" + source + "）";
+
+  renderSignal();
 }
-async function fetchMarket(){
- const btn=$('refreshBtn');btn.disabled=true;btn.textContent='株価を取得しています...';
- $('marketBadge').textContent='取得中';$('marketStatus').textContent='日経平均データを取得しています...';
- const target='https://query1.finance.yahoo.com/v8/finance/chart/%5EN225?range=3mo&interval=1d';
- const attempts=[
-  {url:'https://proxy.cors.dev/'+target,source:'無料CORSプロキシ'},
-  {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(target),source:'AllOriginsプロキシ'}
- ];
- let lastError=null;
- for(const a of attempts){
-  try{
-   const response=await fetch(a.url,{cache:'no-store'});
-   if(!response.ok)throw new Error('通信エラー：'+response.status);
-   const json=await response.json();
-   showMarket(json,a.source);
-   btn.disabled=false;btn.textContent='日経平均を更新';
-   return;
-  }catch(e){lastError=e;}
- }
- $('marketBadge').textContent='取得失敗';
- $('marketStatus').textContent='自動取得できませんでした。\n通信環境・データ提供元の制限の可能性があります。\nエラー：'+(lastError?.message||'不明');
- btn.disabled=false;btn.textContent='日経平均を更新';
+
+// =================================
+// 日経平均更新
+// =================================
+
+async function fetchMarket() {
+
+  const btn = $("refreshBtn");
+
+  btn.disabled = true;
+  btn.textContent = "株価を取得しています...";
+
+  $("marketBadge").textContent = "取得中";
+
+  const target =
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EN225?range=3mo&interval=1d";
+
+  const attempts = [
+    {
+      url: "https://proxy.cors.dev/" + target,
+      source: "無料CORSプロキシ"
+    },
+    {
+      url: "https://api.allorigins.win/raw?url=" +
+        encodeURIComponent(target),
+      source: "AllOriginsプロキシ"
+    }
+  ];
+
+  let lastError = null;
+
+  for (const a of attempts) {
+
+    try {
+
+      const response = await fetch(
+        a.url,
+        {cache:"no-store"}
+      );
+
+      if (!response.ok) {
+        throw new Error("通信エラー：" + response.status);
+      }
+
+      const json = await response.json();
+
+      showMarket(json,a.source);
+
+      btn.disabled = false;
+      btn.textContent = "日経平均を更新";
+
+      return;
+
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  $("marketBadge").textContent = "取得失敗";
+
+  $("marketStatus").textContent =
+    "自動取得できませんでした。\n" +
+    (lastError?.message || "不明なエラー");
+
+  btn.disabled = false;
+  btn.textContent = "日経平均を更新";
 }
-$('refreshBtn').addEventListener('click',fetchMarket);
-$('retryBtn').addEventListener('click',fetchMarket);
-$('volume').addEventListener('change',renderSignal);
-$('saveSqBtn').addEventListener('click',()=>{
- const date=$('sqDate').value,value=Number($('sqInput').value);
- if(!date||!(value>0)){alert('SQ算出日とSQ値を入力してください。');return;}
- const a=read('sq_app_sq').filter(x=>x.date!==date);a.push({date,value});a.sort((x,y)=>y.date.localeCompare(x.date));write('sq_app_sq',a.slice(0,36));
- $('sqStatus').textContent='SQ値を保存しました：'+date+' / '+fmt(value)+' 円';renderSq();
-});
-$('saveArbBtn').addEventListener('click',()=>{
- const date=$('arbDate').value,fields=['buyShares','buyAmount','sellShares','sellAmount'];
- if(!date||fields.some(f=>$(f).value===''||!Number.isFinite(Number($(f).value))||Number($(f).value)<0)){alert('日付と裁定買い残・売り残の株数・金額をすべて入力してください。');return;}
- const item={date};for(const f of fields)item[f]=Number($(f).value);
- const a=read('sq_app_arb').filter(x=>x.date!==date);a.push(item);a.sort((x,y)=>y.date.localeCompare(x.date));write('sq_app_arb',a.slice(0,52));
- $('arbStatus').textContent='裁定残高を保存しました：'+date;renderArb();
-});
-$('exportBtn').addEventListener('click',()=>{
- const data={savedAt:new Date().toISOString(),sq:read('sq_app_sq'),arbitrage:read('sq_app_arb')};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sq-nikkei-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url);
-});
-$('clearBtn').addEventListener('click',()=>{
- if(!confirm('入力欄だけを空にします。保存済みデータは消えません。よろしいですか？'))return;
- for(const id of ['sqInput','buyShares','buyAmount','sellShares','sellAmount'])$(id).value='';
-});
-$('sqDate').value=today();$('arbDate').value=today();
-renderSq();renderArb();fetchMarket();
+
+// =================================
+// 簡易判定
+// =================================
+
+function renderSignal() {
+
+  if (!market) {
+    $("signal").textContent = "日経平均の取得待ち";
+    $("signalPill").textContent = "データ待ち";
+    return;
+  }
+
+  const sq = marketData?.sq?.latest;
+
+  if (!sq?.value) {
+
+    $("sqGapView").textContent = "SQ未取得";
+    $("signal").textContent = "SQ値を確認してください";
+    $("signalPill").textContent = "判定保留";
+
+    $("reason").textContent =
+      "最新SQ値が取得できないため比較できません。";
+
+    return;
+  }
+
+  const gap =
+    (market.price - sq.value) / sq.value * 100;
+
+  showText("sqGapView", gap.toFixed(2) + "%");
+
+  let signal = "様子見";
+  let reason = "SQ値と25日線の位置関係を確認してください。";
+  let cls = "neutral";
+
+  if (market.price > sq.value && market.price > market.ma) {
+
+    signal = "買い優勢の環境";
+    reason =
+      "日経平均がSQ値と25日移動平均を上回っています。";
+
+    cls = "green";
+
+  } else if (
+    market.price < sq.value &&
+    market.price < market.ma
+  ) {
+
+    signal = "売り警戒の環境";
+    reason =
+      "日経平均がSQ値と25日移動平均を下回っています。";
+
+    cls = "red";
+  }
+
+  $("signal").textContent = signal;
+  $("signal").className = "big " + cls;
+
+  $("signalPill").textContent = signal;
+  $("reason").textContent = reason;
+}
+
+// =================================
+// バックアップ
+// =================================
+
+function backupData() {
+
+  if (!marketData) {
+    alert("保存するデータがありません。");
+    return;
+  }
+
+  const blob = new Blob(
+    [JSON.stringify(marketData,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "sq-nikkei-data.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+// =================================
+// ボタン
+// =================================
+
+$("refreshBtn").addEventListener(
+  "click",
+  fetchMarket
+);
+
+$("reloadBtn").addEventListener(
+  "click",
+  async () => {
+    await loadMarketData();
+    await fetchMarket();
+  }
+);
+
+$("backupBtn").addEventListener(
+  "click",
+  backupData
+);
+
+// =================================
+// 起動
+// =================================
+
+async function startApp() {
+
+  await loadMarketData();
+
+  await fetchMarket();
+
+}
+
+startApp();
+
 </script>
 </body>
 </html>
-
-{
-  "updatedAt": "2026-12-12 16:00",
-  "nikkei": {
-    "price": null,
-    "previousClose": null,
-    "date": null
-  },
-  "sq": {
-    "major": {
-      "value": null,
-      "date": null
-    },
-    "mini": {
-      "value": null,
-      "date": null
-    },
-    "latest": {
-      "value": null
-    }
-  },
-  "arbitrage": {
-    "buyShares": null,
-    "sellShares": null,
-    "buySharesChange": null,
-    "sellSharesChange": null,
-    "sharesDate": null,
-    "buyMoney": null,
-    "sellMoney": null,
-    "buyMoneyChange": null,
-    "sellMoneyChange": null,
-    "moneyDate": null
-  }
-}
