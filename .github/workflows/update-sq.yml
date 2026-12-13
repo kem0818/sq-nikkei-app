@@ -27,7 +27,7 @@ jobs:
           pip install requests beautifulsoup4
 
       - name: Run SQ update
-        run: python update_market_data.py
+        run: python github/workflows/update_market_data.py
 
       - name: Save JSON
         run: |
