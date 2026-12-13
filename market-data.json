@@ -18,9 +18,9 @@
       "type": "major"
     },
     "source": "JPX",
-    "updatedAt": "2026-12-13 15:23:08"
+    "updatedAt": "2026-12-13 15:27:35"
   },
-  "updatedAt": "2026-12-13 15:23:10",
+  "updatedAt": "2026-12-13 15:27:36",
   "arbitrage": {
     "status_daily": "取得成功",
     "status_weekly": "別統計・未取得",
@@ -28,15 +28,15 @@
     "daily": {
       "date": "2026-12-09",
       "unit": "千株",
-      "buy": 110025825568,
-      "sell": 1770610031,
-      "buy_current": 102912511162,
-      "buy_next": 7113314406,
-      "sell_current": 1770610031,
+      "buy": 1100258,
+      "sell": 17706,
+      "buy_current": 1029125,
+      "buy_next": 71133,
+      "sell_current": 17706,
       "sell_next": 0,
       "source": "https://www.jpx.co.jp/markets/statistics-equities/program/t13vrt000002rdso-att/261209.pdf",
       "status": "取得成功",
-      "updatedAt": "2026-12-13 15:23:10"
+      "updatedAt": "2026-12-13 15:27:36"
     },
     "weekly_note": "週次プログラム売買と日次裁定残高は別の統計です。"
   }
