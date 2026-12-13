@@ -18,7 +18,13 @@
       "type": "major"
     },
     "source": "JPX",
-    "updatedAt": "2026-12-13 14:28:09"
+    "updatedAt": "2026-12-13 14:55:34"
   },
-  "updatedAt": "2026-12-13 14:28:09"
+  "updatedAt": "2026-12-13 14:55:35",
+  "arbitrage": {
+    "status_daily": "取得失敗",
+    "error_daily": "株数の6列データを読み取れません",
+    "status_weekly": "取得失敗",
+    "error_weekly": "株数の6列データを読み取れません"
+  }
 }
