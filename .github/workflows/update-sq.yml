@@ -1,0 +1,38 @@
+
+name: Update SQ Data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 23 * * 1-5"
+
+permissions:
+  contents: write
+
+jobs:
+  update-sq:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Run SQ update
+        run: python update_market_data.py
+
+      - name: Save JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market-data.json
+          git diff --cached --quiet || git commit -m "Update SQ data"
+          git push
