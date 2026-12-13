@@ -11,9 +11,6 @@ import requests
 import pdfplumber
 from bs4 import BeautifulSoup
 
-# =====================================
-# 基本設定
-# =====================================
 
 JST = timezone(timedelta(hours=9))
 
@@ -36,14 +33,22 @@ HEADERS = {
 
 TIMEOUT = 40
 
+NUMBER_PATTERN = r"[▲△+\-－]?\s*[\d,]+"
+
+
+# =====================================
+# 共通処理
+# =====================================
 
 def now_jst():
-    return datetime.now(JST).strftime("%Y-%m-%d %H:%M:%S")
+    return datetime.now(JST).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
 
 
-def normalize(value):
-    value = unicodedata.normalize("NFKC", str(value or ""))
-    return re.sub(r"\s+", "", value)
+def normalize(text):
+    text = unicodedata.normalize("NFKC", text or "")
+    return re.sub(r"\s+", "", text)
 
 
 def load_data():
@@ -60,7 +65,11 @@ def load_data():
 
 def save_data(data):
     JSON_FILE.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
+        json.dumps(
+            data,
+            ensure_ascii=False,
+            indent=2
+        ),
         encoding="utf-8"
     )
     print("JSON保存完了")
@@ -84,7 +93,11 @@ def get_page(url):
 def get_jpx_sq():
 
     response = get_page(SQ_URL)
-    soup = BeautifulSoup(response.text, "html.parser")
+
+    soup = BeautifulSoup(
+        response.text,
+        "html.parser"
+    )
 
     for row in soup.find_all("tr"):
 
@@ -115,12 +128,26 @@ def get_jpx_sq():
         if not date_match or not value_match:
             continue
 
-        year, month, day = map(int, date_match.groups())
+        year, month, day = map(
+            int, date_match.groups()
+        )
+
+        date = f"{year:04d}-{month:02d}-{day:02d}"
+
+        value = float(
+            value_match.group().replace(",", "")
+        )
+
+        sq_type = (
+            "major"
+            if month in (3, 6, 9, 12)
+            else "mini"
+        )
 
         return {
-            "value": float(value_match.group().replace(",", "")),
-            "date": f"{year:04d}-{month:02d}-{day:02d}",
-            "type": "major" if month in (3, 6, 9, 12) else "mini",
+            "value": value,
+            "date": date,
+            "type": sq_type,
             "source": "JPX"
         }
 
@@ -161,77 +188,82 @@ def update_sq(data):
         print("SQ取得成功:", result)
 
     except Exception as error:
+
         sq["status"] = "取得失敗"
         sq["error"] = str(error)
+
         print("SQ取得失敗:", repr(error))
 
 
 # =====================================
-# 2. JPX日次PDFを探す
+# 2. 最新の裁定取引PDFを探す
 # =====================================
 
 def get_latest_daily_pdf():
 
     response = get_page(DAILY_URL)
-    soup = BeautifulSoup(response.text, "html.parser")
+
+    soup = BeautifulSoup(
+        response.text,
+        "html.parser"
+    )
 
     candidates = []
 
-    for link in soup.find_all("a", href=True):
+    for row in soup.find_all("tr"):
 
-        href = link["href"].strip()
+        row_text = normalize(
+            row.get_text(" ", strip=True)
+        )
 
-        if ".pdf" not in href.lower():
+        date_match = re.search(
+            r"(\d{4}年\d{1,2}月\d{1,2}日)売買分",
+            row_text
+        )
+
+        if not date_match:
             continue
 
-        # リンクの親要素から日付を探す
-        parent = link
+        for link in row.find_all("a", href=True):
 
-        for _ in range(6):
+            href = link["href"].strip()
 
-            if parent is None:
-                break
+            if ".pdf" not in href.lower():
+                continue
 
-            text = normalize(
-                parent.get_text(" ", strip=True)
-            )
-
-            match = re.search(
-                r"(20\d{2})年(\d{1,2})月(\d{1,2})日売買分",
-                text
-            )
-
-            if match:
-                year, month, day = map(int, match.groups())
-
-                candidates.append({
-                    "date": f"{year:04d}-{month:02d}-{day:02d}",
-                    "url": urljoin(DAILY_URL, href)
-                })
-                break
-
-            parent = parent.parent
+            candidates.append({
+                "date_text": date_match.group(1),
+                "url": urljoin(DAILY_URL, href)
+            })
 
     if not candidates:
         raise ValueError(
-            "JPX日次ページからPDFを取得できません"
+            "JPXから裁定取引PDFを発見できません"
         )
 
+    # 日付が新しいPDFを選択
+    def date_key(item):
+        match = re.search(
+            r"(\d{4})年(\d{1,2})月(\d{1,2})日",
+            item["date_text"]
+        )
+        return tuple(map(int, match.groups()))
+
     candidates.sort(
-        key=lambda item: item["date"],
+        key=date_key,
         reverse=True
     )
 
     result = candidates[0]
 
-    print("日次PDF:", result["url"])
-    print("対象日:", result["date"])
+    print("裁定取引PDF:", result["url"])
+    print("対象日:", result["date_text"])
 
-    return result
+    return result["url"]
 
 
 # =====================================
-# 3. PDF文字を読み取る
+# 3. PDF読み込み
 # =====================================
 
 def read_pdf(pdf_url):
@@ -244,141 +276,249 @@ def read_pdf(pdf_url):
 
     response.raise_for_status()
 
-    pages_text = []
+    all_text = []
+    all_tables = []
 
-    with pdfplumber.open(BytesIO(response.content)) as pdf:
+    with pdfplumber.open(
+        BytesIO(response.content)
+    ) as pdf:
 
         for page in pdf.pages:
-            pages_text.append(page.extract_text() or "")
 
-    text = "\n".join(pages_text)
+            all_text.append(
+                page.extract_text() or ""
+            )
+
+            tables = page.extract_tables()
+
+            if tables:
+                all_tables.extend(tables)
+
+    text = "\n".join(all_text)
 
     if not text.strip():
-        raise ValueError("PDFの文字を読み取れません")
+        raise ValueError(
+            "PDFから文字を取得できません"
+        )
 
-    return text
+    return text, all_tables
 
 
 # =====================================
-# 4. 日付を読み取る
+# 4. 数値変換
+# =====================================
+
+def parse_number(value):
+
+    value = unicodedata.normalize(
+        "NFKC",
+        str(value or "")
+    )
+
+    value = value.replace(",", "")
+    value = value.replace(" ", "")
+
+    if not value:
+        raise ValueError("空の数値です")
+
+    negative = value.startswith(
+        ("▲", "△", "-", "－")
+    )
+
+    value = re.sub(
+        r"^[▲△+\-－]",
+        "",
+        value
+    )
+
+    number = int(value)
+
+    return -number if negative else number
+
+
+# =====================================
+# 5. 裁定残高の表を正しく特定
+# =====================================
+
+def extract_position_row(tables, label):
+
+    for table in tables:
+
+        if not table:
+            continue
+
+        table_text = normalize(
+            " ".join(
+                str(cell or "")
+                for row in table
+                for cell in row
+            )
+        )
+
+        # 裁定ポジションの表以外は対象外
+        if (
+            "売りポジション" not in table_text
+            or "買いポジション" not in table_text
+        ):
+            continue
+
+        for row in table:
+
+            if not row:
+                continue
+
+            row_text = normalize(
+                " ".join(str(cell or "") for cell in row)
+            )
+
+            if label not in row_text:
+                continue
+
+            # 株数・金額という行の数値だけ取得
+            values = []
+
+            for cell in row:
+
+                if cell is None:
+                    continue
+
+                cell_text = normalize(str(cell))
+
+                if label in cell_text:
+                    cell_text = cell_text.replace(label, "")
+
+                matches = re.findall(
+                    NUMBER_PATTERN,
+                    cell_text
+                )
+
+                for match in matches:
+                    values.append(parse_number(match))
+
+            if len(values) != 6:
+                continue
+
+            result = {
+                "sell_current": values[0],
+                "sell_next": values[1],
+                "sell": values[2],
+                "buy_current": values[3],
+                "buy_next": values[4],
+                "buy": values[5]
+            }
+
+            # 内訳と合計が一致するか検証
+            if (
+                result["sell_current"] + result["sell_next"]
+                != result["sell"]
+            ):
+                continue
+
+            if (
+                result["buy_current"] + result["buy_next"]
+                != result["buy"]
+            ):
+                continue
+
+            print(
+                "裁定残高の表を確認:",
+                result
+            )
+
+            return result
+
+    raise ValueError(
+        "裁定ポジション表の数値を正しく確認できません"
+    )
+
+
+# =====================================
+# 6. 裁定残高の日付
 # =====================================
 
 def extract_position_date(text):
 
     normalized = normalize(text)
 
-    match = re.search(
-        r"現物ポジション[（(](\d{1,2})月(\d{1,2})日現在[）)]",
+    year_match = re.search(
+        r"(\d{4})年",
         normalized
     )
 
-    if not match:
-        raise ValueError("現物ポジションの日付を取得できません")
-
-    month, day = map(int, match.groups())
-
-    year_match = re.search(r"(20\d{2})年", normalized)
-
     if not year_match:
-        raise ValueError("PDFの年を取得できません")
+        raise ValueError(
+            "PDFの年を取得できません"
+        )
 
     year = int(year_match.group(1))
+
+    date_match = re.search(
+        r"現物ポジション（(\d{1,2})月(\d{1,2})日現在）",
+        normalized
+    )
+
+    if not date_match:
+        date_match = re.search(
+            r"現物ポジション\((\d{1,2})月(\d{1,2})日現在\)",
+            normalized
+        )
+
+    if not date_match:
+        raise ValueError(
+            "裁定残高の基準日を取得できません"
+        )
+
+    month, day = map(
+        int, date_match.groups()
+    )
 
     return f"{year:04d}-{month:02d}-{day:02d}"
 
 
 # =====================================
-# 5. 裁定株数を読み取る
-# =====================================
-
-def extract_arbitrage_shares(text):
-
-    normalized = normalize(text)
-
-    # 現物ポジションの部分だけを対象にする
-    parts = re.split(
-        r"現物ポジション",
-        normalized,
-        maxsplit=1
-    )
-
-    if len(parts) < 2:
-        raise ValueError("現物ポジションの欄がありません")
-
-    position_text = parts[1]
-
-    # 株数の行にある6つの数字を取得
-    match = re.search(
-        r"株数([▲△+\-－]?\d[\d,]*)"
-        r"([▲△+\-－]?\d[\d,]*)"
-        r"([▲△+\-－]?\d[\d,]*)"
-        r"([▲△+\-－]?\d[\d,]*)"
-        r"([▲△+\-－]?\d[\d,]*)"
-        r"([▲△+\-－]?\d[\d,]*)",
-        position_text
-    )
-
-    if not match:
-        raise ValueError("株数の6項目を読み取れません")
-
-    values = []
-
-    for item in match.groups():
-
-        item = item.replace(",", "")
-
-        negative = item.startswith(("▲", "△", "-", "－"))
-
-        item = re.sub(r"^[▲△+\-－]", "", item)
-
-        number = int(item)
-
-        values.append(-number if negative else number)
-
-    return {
-        "sell_current": values[0],
-        "sell_next": values[1],
-        "sell": values[2],
-        "buy_current": values[3],
-        "buy_next": values[4],
-        "buy": values[5]
-    }
-
-
-# =====================================
-# 6. 日次裁定残高取得
+# 7. 日別裁定残高取得
 # =====================================
 
 def get_daily_arbitrage():
 
-    pdf = get_latest_daily_pdf()
+    pdf_url = get_latest_daily_pdf()
 
-    text = read_pdf(pdf["url"])
+    text, tables = read_pdf(pdf_url)
 
     date = extract_position_date(text)
 
-    shares = extract_arbitrage_shares(text)
+    shares = extract_position_row(
+        tables,
+        "株数"
+    )
 
     return {
         "date": date,
         "unit": "千株",
+
         "buy": shares["buy"],
         "sell": shares["sell"],
+
         "buy_current": shares["buy_current"],
         "buy_next": shares["buy_next"],
+
         "sell_current": shares["sell_current"],
         "sell_next": shares["sell_next"],
-        "source": pdf["url"]
+
+        "source": pdf_url
     }
 
 
 # =====================================
-# 7. 裁定残高更新
+# 8. 裁定残高更新
 # =====================================
 
 def update_arbitrage(data):
 
-    arbitrage = data.setdefault("arbitrage", {})
+    arbitrage = data.setdefault(
+        "arbitrage",
+        {}
+    )
 
     try:
 
@@ -391,26 +531,37 @@ def update_arbitrage(data):
         }
 
         arbitrage["status_daily"] = "取得成功"
-        arbitrage.pop("error_daily", None)
 
-        print("日次裁定残高取得成功:", daily)
+        arbitrage.pop(
+            "error_daily",
+            None
+        )
+
+        print(
+            "日別裁定残高取得成功:",
+            daily
+        )
 
     except Exception as error:
 
         arbitrage["status_daily"] = "取得失敗"
         arbitrage["error_daily"] = str(error)
 
-        print("日次裁定残高取得失敗:", repr(error))
+        print(
+            "日別裁定残高取得失敗:",
+            repr(error)
+        )
 
-    # 週次プログラム売買は裁定残高とは別統計
+    # 週次プログラム売買は別統計として扱う
     arbitrage["status_weekly"] = "別統計・未取得"
+
     arbitrage["weekly_note"] = (
-        "週次プログラム売買金額は日次裁定残高とは別の統計です。"
+        "週次プログラム売買と日次裁定残高は別の統計です。"
     )
 
 
 # =====================================
-# 8. メイン処理
+# 9. メイン処理
 # =====================================
 
 def main():
