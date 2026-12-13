@@ -1,7 +1,24 @@
 {
   "sq": {
-    "status": "取得失敗",
-    "error": "JPXから日経225 SQ値を取得できませんでした"
+    "status": "取得成功",
+    "history": {
+      "2026-12-11": {
+        "value": 57478.81,
+        "type": "major",
+        "source": "JPX"
+      }
+    },
+    "major": {
+      "value": 57478.81,
+      "date": "2026-12-11"
+    },
+    "latest": {
+      "value": 57478.81,
+      "date": "2026-12-11",
+      "type": "major"
+    },
+    "source": "JPX",
+    "updatedAt": "2026-12-13 14:28:09"
   },
-  "updatedAt": "2026-12-13 14:23"
+  "updatedAt": "2026-12-13 14:28:09"
 }
