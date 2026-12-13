@@ -18,13 +18,13 @@
       "type": "major"
     },
     "source": "JPX",
-    "updatedAt": "2026-12-13 14:55:34"
+    "updatedAt": "2026-12-13 15:13:19"
   },
-  "updatedAt": "2026-12-13 14:55:35",
+  "updatedAt": "2026-12-13 15:13:21",
   "arbitrage": {
     "status_daily": "取得失敗",
-    "error_daily": "株数の6列データを読み取れません",
+    "error_daily": "株数の表データを取得できません",
     "status_weekly": "取得失敗",
-    "error_weekly": "株数の6列データを読み取れません"
+    "error_weekly": "JPXページから対象PDFを発見できません: https://www.jpx.co.jp/markets/statistics-equities/program/01-archives-00.html"
   }
 }
