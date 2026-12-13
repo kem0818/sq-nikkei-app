@@ -1,9 +1,12 @@
 
-
 name: Update SQ Market Data
 
-on:
+"on":
   workflow_dispatch:
+
+  push:
+    branches:
+      - main
 
   schedule:
     - cron: "0 10 * * 1-5"
@@ -34,7 +37,10 @@ jobs:
 
       - name: Check JSON
         run: |
-          test -f market-data.json
+          if [ ! -f market-data.json ]; then
+            echo "ERROR: market-data.json not found"
+            exit 1
+          fi
           cat market-data.json
 
       - name: Save JSON
