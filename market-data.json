@@ -18,25 +18,25 @@
       "type": "major"
     },
     "source": "JPX",
-    "updatedAt": "2026-12-28 19:39:49"
+    "updatedAt": "2026-12-29 19:38:05"
   },
-  "updatedAt": "2026-12-28 19:39:51",
+  "updatedAt": "2026-12-29 19:38:06",
   "arbitrage": {
     "status_daily": "取得成功",
     "status_weekly": "別統計・未取得",
     "error_weekly": "JPXページから対象PDFを発見できません: https://www.jpx.co.jp/markets/statistics-equities/program/01-archives-00.html",
     "daily": {
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "unit": "千株",
-      "buy": 870600,
-      "sell": 1068,
-      "buy_current": 868536,
+      "buy": 874310,
+      "sell": 1883,
+      "buy_current": 872246,
       "buy_next": 2064,
-      "sell_current": 1068,
+      "sell_current": 1883,
       "sell_next": 0,
-      "source": "https://www.jpx.co.jp/markets/statistics-equities/program/e89ag20000003nff-att/261224.pdf",
+      "source": "https://www.jpx.co.jp/markets/statistics-equities/program/e89ag200000069x4-att/261225.pdf",
       "status": "取得成功",
-      "updatedAt": "2026-12-28 19:39:51"
+      "updatedAt": "2026-12-29 19:38:06"
     },
     "weekly_note": "週次プログラム売買と日次裁定残高は別の統計です。"
   }
